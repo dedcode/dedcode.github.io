@@ -1,0 +1,42 @@
+{
+  "2": {
+    "validationMSE": 0.0332,
+    "architecture": [
+      64,
+      48,
+      2,
+      48,
+      64
+    ]
+  },
+  "4": {
+    "validationMSE": 0.0227139,
+    "architecture": [
+      64,
+      48,
+      4,
+      48,
+      64
+    ]
+  },
+  "8": {
+    "validationMSE": 0.0120823,
+    "architecture": [
+      64,
+      48,
+      8,
+      48,
+      64
+    ]
+  },
+  "16": {
+    "validationMSE": 0.0057382,
+    "architecture": [
+      64,
+      48,
+      16,
+      48,
+      64
+    ]
+  }
+}
