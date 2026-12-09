@@ -1,0 +1,12 @@
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);let index=0;
+function image(id,values,error=false){const canvas=$(id),ctx=canvas.getContext('2d'),w=canvas.width/8,h=canvas.height/8;values.forEach((value,i)=>{const v=Math.max(0,Math.min(1,value)),gray=Math.round(v*255);ctx.fillStyle=error?`rgb(${Math.round(20+235*v)} ${Math.round(24+131*v)} ${Math.round(33+22*v)})`:`rgb(${gray} ${gray} ${gray})`;ctx.fillRect((i%8)*w,Math.floor(i/8)*h,w,h);});}
+function render(){const D=window.AUTOENCODER_IMAGE_DATA,M=window.ImageAutoencoder;if(!D||!M){$('image-status').hidden=false;$('image-status').textContent='Image models could not load. Reload the page to try again.';$('image-demo').hidden=true;return;}
+ const sample=D.samples[index],size=Number($('image-size').value),input=sample.pixels.map(v=>v/16),result=M.forward(input,D.models[String(size)]);$('image-status').hidden=true;$('image-demo').hidden=false;$('image-digit').value=String(sample.label);image('digit-original',input);image('digit-reconstruction',result.y);image('digit-error',input.map((v,i)=>Math.abs(v-result.y[i])),true);$('digit-original').setAttribute('aria-label',`Original handwritten digit ${sample.label}, sample ${index%8+1}`);$('image-loss').textContent=result.loss.toFixed(4);$('image-code-label').textContent=`${size} neurons · ${size} encoded values`;$('image-architecture').textContent=`64 → ${size} → 64 · ${(64/size).toFixed(0)}× fewer values in the bottleneck`;
+ const code=$('image-code');code.replaceChildren();code.classList.toggle('image-code-many',size===16);result.h.forEach((v,i)=>{const item=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=`z${i+1}`;value.textContent=v.toFixed(3);item.append(name,value);code.append(item);});
+}
+window.renderImagePanel=render;
+function init(){for(let digit=0;digit<10;digit++){const option=document.createElement('option');option.value=digit;option.textContent=digit;$('image-digit').append(option);}$('image-digit').addEventListener('change',()=>{index=Number($('image-digit').value)*8;render();});$('image-another').addEventListener('click',()=>{const start=Number($('image-digit').value)*8;index=start+(index-start+1)%8;render();});$('image-size').addEventListener('change',render);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
