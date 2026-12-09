@@ -38,12 +38,14 @@ function drawNetwork(r){const svg=$('network');svg.replaceChildren();const weigh
 
 function renderMatrices(){
  const section=$('weight-matrices');section.hidden=mode!=='computation';if(section.hidden)return;
- const groups=[{key:'w1',bias:'b1',label:'Encoder',symbol:'E',source:names.input,dest:names.hidden,layer:'hidden'},{key:'w2',bias:'b2',label:'Decoder',symbol:'D',source:names.hidden,dest:names.output,layer:'output'}];
- section.innerHTML='<h2>Weight matrices</h2><p class="small matrix-guide">Rows: destination neurons · Columns: source neurons</p><div class="matrix-groups">'+groups.map(a=>{
- const ready=stage>=(a.layer==='hidden'?1:2);
- const rows=a.dest.map((name,j)=>`<tr class="${selected.layer===a.layer&&selected.i===j?'selected-row':''}"><th scope="row">${name}</th>${a.source.map((_,i)=>`<td><button data-matrix="${a.key}" data-source="${i}" data-destination="${j}" ${ready?'':'disabled'} aria-label="${a.label} weight ${a.source[i]} to ${name}: ${f(p[a.key][i][j])}">${f(p[a.key][i][j])}</button></td>`).join('')}</tr>`).join('');
- const biases=a.dest.map((name,j)=>`<tr class="${selected.layer===a.layer&&selected.i===j?'selected-row':''}"><td>${f(p[a.bias][j])}</td></tr>`).join('');
- return `<div class="matrix-group"><h3>${a.label}</h3><div class="matrix-pair"><table class="weight-matrix" id="matrix-${a.key}"><caption>W<sub>${a.symbol}</sub> <span>(${a.dest.length} × ${a.source.length})</span></caption><thead><tr><th></th>${a.source.map(n=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><table class="bias-matrix" aria-label="${a.label} biases"><caption>b<sub>${a.symbol}</sub> <span>(${a.dest.length} × 1)</span></caption><thead><tr><th scope="col">Bias</th></tr></thead><tbody>${biases}</tbody></table></div></div>`;
+ const groups=[{key:'w1',bias:'b1',label:'Encoder',symbol:'E',source:names.input,dest:names.hidden,layer:'hidden',input:'x',output:'z'},{key:'w2',bias:'b2',label:'Decoder',symbol:'D',source:names.hidden,dest:names.output,layer:'output',input:'z',output:'x̂'}];
+ section.innerHTML='<h2>Weight matrices</h2><p class="small matrix-guide">Rows: inputs · Columns: outputs · Vectors are rows</p><div class="matrix-groups">'+groups.map(a=>{
+ const ready=stage>=(a.layer==='hidden'?1:2),chosen=j=>selected.layer===a.layer&&selected.i===j;
+ const columns='<colgroup><col class="matrix-axis">'+a.dest.map(()=>'<col class="matrix-value">').join('')+'</colgroup>';
+ const header='<thead><tr><th></th>'+a.dest.map((n,j)=>`<th scope="col" class="${chosen(j)?'selected-column':''}">${n}</th>`).join('')+'</tr></thead>';
+ const rows=a.source.map((name,i)=>`<tr><th scope="row">${name}</th>${a.dest.map((dest,j)=>`<td class="${chosen(j)?'selected-column':''}"><button data-matrix="${a.key}" data-source="${i}" data-destination="${j}" ${ready?'':'disabled'} aria-label="${a.label} weight ${name} to ${dest}: ${f(p[a.key][i][j])}">${f(p[a.key][i][j])}</button></td>`).join('')}</tr>`).join('');
+ const biases='<tr><th scope="row" aria-label="Bias row"></th>'+a.dest.map((_,j)=>`<td class="${chosen(j)?'selected-column':''}">${f(p[a.bias][j])}</td>`).join('')+'</tr>';
+ return `<div class="matrix-group"><h3>${a.label}</h3><p class="formula matrix-equation">${a.output} = σ(${a.input} W<sub>${a.symbol}</sub> + b<sub>${a.symbol}</sub>)</p><div class="matrix-pair" style="--matrix-cols:${a.dest.length}"><table class="weight-matrix" id="matrix-${a.key}"><caption>W<sub>${a.symbol}</sub> <span>(${a.source.length} × ${a.dest.length})</span></caption>${columns}${header}<tbody>${rows}</tbody></table><table class="bias-matrix" aria-label="${a.label} bias row vector"><caption>b<sub>${a.symbol}</sub> <span>(1 × ${a.dest.length})</span></caption>${columns}${header}<tbody>${biases}</tbody></table></div></div>`;
  }).join('')+'</div>';
  section.querySelectorAll('[data-matrix]').forEach(b=>b.addEventListener('click',()=>selectNeuron(b.dataset.matrix==='w1'?'hidden':'output',Number(b.dataset.destination))));
 }
