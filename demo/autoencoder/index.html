@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How an Autoencoder Works</title><link rel="stylesheet" href="style.css?v=857be3b0b96d"><script defer src="model.js?v=aac8e18e400d"></script><script defer src="app.js?v=30364076a9ee"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How an Autoencoder Works</title><link rel="stylesheet" href="style.css?v=e893472fbc69"><script defer src="model.js?v=aac8e18e400d"></script><script defer src="app.js?v=f0407476b1c9"></script></head>
 <body><main>
 <header><a href="../datascience/">← Data science demos</a><h1>How an autoencoder works</h1><nav role="tablist" aria-label="Lesson steps"><button id="architecture-tab" role="tab" aria-selected="true" aria-controls="architecture">1. Architecture</button><button id="computation-tab" role="tab" aria-selected="false" aria-controls="computation" tabindex="-1">2. Forward computation</button><button id="training-tab" role="tab" aria-selected="false" aria-controls="training" tabindex="-1">3. Training</button></nav></header>
 <section id="architecture" role="tabpanel" aria-labelledby="architecture-tab"><p class="intro">Four pixel values go in. Two hidden neurons compress them. Four output neurons reconstruct the input.</p></section>
@@ -10,6 +10,7 @@
 <div class="images"><div><h2>Input / target</h2><div id="input-image" class="pixel-grid" role="group" aria-label="Input image. Click a pixel to toggle it."></div></div><p id="image-message">The target is the input itself.</p><div><h2>Reconstruction</h2><div id="output-image" class="pixel-grid" role="img" aria-label="Reconstructed image"></div></div></div>
 <svg id="network" viewBox="0 0 660 340" role="group" aria-label="Autoencoder with four input neurons, two hidden neurons, and four output neurons"></svg>
 <div class="network-key"><span><i class="key-hidden"></i> Hidden layer / bottleneck</span><span id="edge-key" hidden>Blue: increased weight · Orange: decreased</span></div>
+<section id="weight-matrices" hidden aria-label="Encoder and decoder weight matrices"></section>
 <details id="adjust-input"><summary>Adjust pixel values</summary><div id="pixel-sliders"></div></details>
 </div>
 <aside id="inspector" aria-label="Explanation and computation"></aside></div>
