@@ -1,6 +1,11 @@
 (function(root){
 'use strict';
-function dense(x,w,b){return b.map((bias,j)=>{let s=bias;for(let i=0;i<x.length;i++)s+=x[i]*w[i][j];return 1/(1+Math.exp(-s));});}
-function forward(x,p){const h=dense(x,p[0],p[1]),y=dense(h,p[2],p[3]);return{h,y,loss:y.reduce((s,v,i)=>s+(v-x[i])**2,0)/x.length};}
-const api={forward};if(typeof module!=='undefined')module.exports=api;else root.ImageAutoencoder=api;
-})(typeof window!=='undefined'?window:this);
+function random(seed){let state=seed>>>0||1;return()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296;};}
+const sigmoid=s=>1/(1+Math.exp(-s));
+function create(size=16,inputSize=784,seed=29){const rng=random(seed),scale=Math.sqrt(6/(inputSize+size)),weights=n=>Float64Array.from({length:n},()=>((rng()*2)-1)*scale),p={inputSize,size,w1:weights(inputSize*size),b1:new Float64Array(size),w2:weights(size*inputSize),b2:new Float64Array(inputSize),step:0,rng:random(seed+37)};p.m={};p.v={};for(const key of ['w1','b1','w2','b2']){p.m[key]=new Float64Array(p[key].length);p.v[key]=new Float64Array(p[key].length);}return p;}
+function forward(p,x){const n=p.inputSize,k=p.size,h=new Float64Array(p.b1),y=new Float64Array(p.b2);for(let i=0;i<n;i++){const value=x[i];if(value===0)continue;const base=i*k;for(let j=0;j<k;j++)h[j]+=value*p.w1[base+j];}for(let j=0;j<k;j++){h[j]=sigmoid(h[j]);const base=j*n,value=h[j];for(let i=0;i<n;i++)y[i]+=value*p.w2[base+i];}let loss=0;for(let i=0;i<n;i++){y[i]=sigmoid(y[i]);loss+=(y[i]-x[i])**2;}return{h,y,loss:loss/n};}
+function gradients(p,batch){const n=p.inputSize,k=p.size,g={w1:new Float64Array(n*k),b1:new Float64Array(k),w2:new Float64Array(k*n),b2:new Float64Array(n)},scale=2/(n*batch.length);let loss=0;for(const x of batch){const r=forward(p,x),d2=new Float64Array(n),d1=new Float64Array(k);loss+=r.loss/batch.length;for(let i=0;i<n;i++){d2[i]=(r.y[i]-x[i])*r.y[i]*(1-r.y[i])*scale;g.b2[i]+=d2[i];}for(let j=0;j<k;j++){const base=j*n,value=r.h[j];let sum=0;for(let i=0;i<n;i++){sum+=d2[i]*p.w2[base+i];g.w2[base+i]+=value*d2[i];}d1[j]=sum*value*(1-value);g.b1[j]+=d1[j];}for(let i=0;i<n;i++){if(x[i]===0)continue;const base=i*k;for(let j=0;j<k;j++)g.w1[base+j]+=x[i]*d1[j];}}return{gradients:g,loss};}
+function train(p,batch,rate=.003){const result=gradients(p,batch);p.step++;const c1=1-.9**p.step,c2=1-.999**p.step;for(const key of ['w1','b1','w2','b2']){const weight=p[key],m=p.m[key],v=p.v[key],g=result.gradients[key];for(let i=0;i<weight.length;i++){m[i]=.9*m[i]+.1*g[i];v[i]=.999*v[i]+.001*g[i]*g[i];weight[i]-=rate*(key==='w1'||key==='b1'?.1:1)*(m[i]/c1)/(Math.sqrt(v[i]/c2)+1e-8);}}return result.loss;}
+function evaluate(p,data){return data.reduce((sum,x)=>sum+forward(p,x).loss,0)/data.length;}
+const api={create,forward,gradients,train,evaluate,random};if(typeof module!=='undefined')module.exports=api;else root.ImageAutoencoder=api;
+})(typeof self!=='undefined'?self:this);
